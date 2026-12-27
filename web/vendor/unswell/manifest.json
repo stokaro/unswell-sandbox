@@ -1,9 +1,9 @@
 {
-  "unswellVersion": "v0.1.0-alpha.25-33-gd2f5c4b52cb7",
-  "unswellCommit": "d2f5c4b52cb74584d8889141e60b1800d4c0f5ea",
-  "unswellCommitDate": "2026-12-27T23:42:54+01:00",
+  "unswellVersion": "v0.1.0-alpha.25-33-g7f2215396044",
+  "unswellCommit": "7f2215396044b7ef854c8dbdbb7dca41f987ac1f",
+  "unswellCommitDate": "2026-12-28T00:04:16+01:00",
   "goVersion": "go1.27.5",
-  "builtAt": "2026-12-27T22:47:13Z",
+  "builtAt": "2026-12-27T23:04:37Z",
   "wasmExec": {
     "file": "wasm_exec.js",
     "sha256": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14",
@@ -11,9 +11,9 @@
   },
   "wasm": {
     "file": "unswell.wasm",
-    "sha256": "5eda06d7f758eb224389e2954dac8de955a871df01da80a40be5db78ed7c68be",
+    "sha256": "03b248e0de4fdb2ccd1b6682d0f3262208f985e78fc365b90548531bc26fbdb9",
     "bytes": 63601428,
-    "gzipBytes": 25213049
+    "gzipBytes": 25213041
   },
   "rules": [
     {

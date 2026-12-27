@@ -6,6 +6,6 @@
 # version and date are what git reports for commit. scripts/build-wasm.sh
 # checks all three against git before it builds, so a hand-edited line fails
 # the build rather than mislabeling a binary.
-commit d2f5c4b52cb74584d8889141e60b1800d4c0f5ea
-version v0.1.0-alpha.25-33-gd2f5c4b52cb7
-date 2026-12-27T23:42:54+01:00
+commit 7f2215396044b7ef854c8dbdbb7dca41f987ac1f
+version v0.1.0-alpha.25-33-g7f2215396044
+date 2026-12-28T00:04:16+01:00
