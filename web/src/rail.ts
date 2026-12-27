@@ -1,14 +1,15 @@
 /**
  * The notes rail: what the engine said, in the order the document says it.
  *
- * The rail never reads the document. It renders the same `Report` the marks
+ * The rail uses the same byte map and `Report` the marks
  * were drawn from, so a note and its mark cannot disagree about what a rule
  * found; they are two views of one array.
  */
 
+import { prompts } from "./prompts.ts";
 import type { AISounding, Finding, FixResult, IndexMark, Report } from "./protocol.ts";
 import { type ProfileDifference, profileTag } from "./profiles.ts";
-import { band, formatScore, indexMarkId, listsIndexMarks, severityOf } from "./render.ts";
+import { type ByteText, band, formatScore, indexMarkId, listsIndexMarks, severityOf } from "./render.ts";
 
 export interface RailHandles {
   /** Every note element, by finding id or by the id of a mark of the index. */
@@ -34,6 +35,7 @@ export function renderRail(
   report: Report,
   fixNote: FixNote | null = null,
   more: ProfileDifference | null = null,
+  source?: ByteText,
 ): RailHandles {
   body.replaceChildren();
   const notes = new Map<string, HTMLElement>();
@@ -46,9 +48,49 @@ export function renderRail(
   if (fixNote) body.append(renderFixNote(fixNote));
   body.append(renderIndex(report));
 
+  renderPrompts(body, report, notes, source);
   renderFindings(body, report, notes, more);
   renderIndexMarks(body, report, notes);
   return { notes };
+}
+
+function renderPrompts(body: HTMLElement, report: Report, notes: Map<string, HTMLElement>, source?: ByteText): void {
+  let previous = "";
+  for (const { id, section, location, sentence, message } of prompts(report)) {
+    if (previous !== section) {
+      body.append(line("rail-section", section));
+      previous = section;
+    }
+    const note = document.createElement("button");
+    note.type = "button";
+    note.className = "note note-prompt";
+    note.dataset.finding = id;
+    const place = document.createElement("span");
+    place.className = "prompt-place";
+    place.textContent = `${location.start.line}:${location.start.column}`;
+    const prompt = document.createElement("span");
+    prompt.className = "note-ai-text";
+    if (source && sentence) {
+      const phrase = location.span;
+      const excerpt = document.createElement("span");
+      excerpt.className = "prompt-excerpt";
+      const focus = document.createElement("mark");
+      focus.textContent = source.slice(phrase.start, phrase.end);
+      const full = sentence.end - sentence.start <= 640;
+      excerpt.append(
+        document.createTextNode(full ? source.slice(sentence.start, phrase.start) : "… "),
+        focus,
+        document.createTextNode(full ? source.slice(phrase.end, sentence.end) : " …"),
+      );
+      prompt.append(excerpt);
+    }
+    prompt.append(document.createTextNode(message));
+    note.append(place, prompt);
+    note.setAttribute("aria-label", `${section} at ${place.textContent}. ${prompt.textContent} Show in text.`);
+    notes.set(id, note);
+    body.append(note);
+  }
+  if (report.styleMarkersTruncated) body.append(line("rail-unlisted", "Additional style markers omitted."));
 }
 
 function renderFindings(
@@ -119,7 +161,8 @@ function renderIndex(report: Report): HTMLElement {
   track.append(fill);
   card.append(head, track);
 
-  card.append(line("index-readings", `marks ${index.marksReading} · rhythm ${index.rhythmReading}`));
+  const wording = index.wordingReading == null ? "" : ` · wording ${index.wordingReading}`;
+  card.append(line("index-readings", `marks ${index.marksReading} · rhythm ${index.rhythmReading}${wording}`));
   card.append(line("index-detail", `${index.words} prose words: ${index.summary ?? countSignals(index)}`));
 
   // The marks with a replacement belong to the first reading. When that

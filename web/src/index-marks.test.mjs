@@ -1,7 +1,7 @@
 // The marks of the AI-sounding index go through the same renderer as the
 // findings. A small DOM fixture keeps the slices observable without a browser;
 // it does not emulate layout. The numbers and the words themselves are compared
-// with the published CLI in test/ai-sounding.mjs.
+// with the pinned CLI in test/ai-sounding.mjs.
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ByteText, indexMarkId, listsIndexMarks, renderReport } from "./render.ts";
@@ -223,4 +223,31 @@ test("a text without an index says why", (t) => {
   delete python.aiSounding;
   python.format = "python";
   assert.match(card(python).textContent, /The index is measured on Markdown and MDX pages\. This text was read as python\./);
+});
+
+test("wording and style prompts link to original bytes independently of marks", (t) => {
+  fixtureDOM(t);
+  const report = reportAt("low");
+  report.aiSounding.marks = [];
+  report.aiSounding.wordingReading = 86;
+  report.aiSounding.level = "high";
+  const phrase = range("then it retries");
+  const location = { span: phrase, segments: [phrase], start: { line: 1, column: 33 } };
+  report.aiSounding.wordingHighlights = [{
+    sentence: range("the client waits — then it retries."), phrase: location, message: "Read in context.",
+  }];
+  report.styleMarkers = [{
+    kind: "label-run", location: { span: label, segments: [label], start: { line: 1, column: 3 } },
+    message: "Check the label.",
+  }];
+  const rendered = renderReport(new ByteText(text), report);
+  assert.equal(spelled(rendered.root), text);
+  assert.equal(rendered.marks.get("wording-0").map((mark) => mark.textContent).join(""), "then it retries");
+  assert.equal(rendered.marks.get("style-0").map((mark) => mark.textContent).join(""), "**Label:**");
+  const body = document.createElement("div");
+  const { notes } = renderRail(body, report, null, null, new ByteText(text));
+  assert.match(notes.get("wording-0").textContent, /the client waits — then it retries/);
+  assert.equal(notes.get("wording-0").dataset.finding, "wording-0");
+  assert.match(notes.get("style-0").textContent, /Check the label/);
+  assert.match(body.textContent, /wording 86/);
 });

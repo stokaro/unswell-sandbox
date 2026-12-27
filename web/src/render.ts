@@ -29,6 +29,7 @@
  * assembled from the visitor's text anywhere in this file.
  */
 
+import { prompts } from "./prompts.ts";
 import type { Finding, Report, Span, Unit } from "./protocol.ts";
 
 /**
@@ -66,7 +67,7 @@ export function indexMarkId(position: number): string {
  *
  * The engine lists the marks of a reading that is above the level low and none
  * of a reading at that level, and the report carries the marks it lists. A
- * page whose two readings are low shows its number and no marks.
+ * page whose readings are low shows its number and no marks.
  */
 export function listsIndexMarks(report: Report): boolean {
   const index = report.aiSounding;
@@ -268,6 +269,15 @@ export function renderReport(source: ByteText, report: Report): RenderResult {
         badge: null,
         betweenUnits: true,
       });
+    });
+  }
+
+  for (const { id, section, location, message } of prompts(report)) {
+    markables.push({
+      id, ...location.span, segments: location.segments,
+      className: "mark mark-prompt",
+      label: `${section}: ${message}`,
+      badge: null, betweenUnits: true,
     });
   }
 

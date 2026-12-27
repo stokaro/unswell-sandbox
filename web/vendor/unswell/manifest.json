@@ -1,9 +1,9 @@
 {
-  "unswellVersion": "v0.1.0-alpha.25",
-  "unswellCommit": "a5fad0fbccc2e68ea81af8d0d4e4e977a3fba31f",
-  "unswellCommitDate": "2026-11-19T21:51:22+01:00",
-  "goVersion": "go1.27.3",
-  "builtAt": "2026-11-19T21:44:43Z",
+  "unswellVersion": "v0.1.0-alpha.25-33-gd2f5c4b52cb7",
+  "unswellCommit": "d2f5c4b52cb74584d8889141e60b1800d4c0f5ea",
+  "unswellCommitDate": "2026-12-27T23:42:54+01:00",
+  "goVersion": "go1.27.5",
+  "builtAt": "2026-12-27T22:47:13Z",
   "wasmExec": {
     "file": "wasm_exec.js",
     "sha256": "0c949f4996f9a89698e4b5c586de32249c3b69b7baadb64d220073cc04acba14",
@@ -11,9 +11,9 @@
   },
   "wasm": {
     "file": "unswell.wasm",
-    "sha256": "85d3f656ac9f089f0679c7a76005fd28cb1f164fab50bbe2e5dca7cfe34433d9",
-    "bytes": 59438597,
-    "gzipBytes": 24221238
+    "sha256": "5eda06d7f758eb224389e2954dac8de955a871df01da80a40be5db78ed7c68be",
+    "bytes": 63601428,
+    "gzipBytes": 25213049
   },
   "rules": [
     {
@@ -155,6 +155,13 @@
       "group": "readability",
       "severity": "warning",
       "summary": "This document leans on em dashes; replace most of them with commas, periods, or parentheses."
+    },
+    {
+      "id": "format.hidden-character",
+      "version": "1",
+      "group": "readability",
+      "severity": "warning",
+      "summary": "Check unexpected Unicode characters in prose."
     },
     {
       "id": "format.list-fragmentation",

@@ -16,8 +16,7 @@ import (
 // the words beside them are the lines the CLI's own text report prints, so the
 // page cannot describe a mark differently from `unswell check`.
 //
-// The index is the higher of two readings: the marks that people remove from a
-// model's text, and the rhythm of the sentences. The engine lists the marks of
+// The index is the maximum of marks, rhythm and wording. The engine lists the marks of
 // a reading only when that reading is above the level low, and the stamp holds
 // the marks it lists.
 type indexStamp struct {
@@ -25,10 +24,12 @@ type indexStamp struct {
 	Status string `json:"status"`
 	Index  int    `json:"index"`
 	Level  string `json:"level,omitempty"`
-	// Marks and Rhythm are the two readings that the index is the higher of.
-	MarksReading  int `json:"marksReading"`
-	RhythmReading int `json:"rhythmReading"`
-	Words         int `json:"words"`
+	// Wording highlights are prompts, separate from the mechanical marks.
+	MarksReading   int                        `json:"marksReading"`
+	RhythmReading  int                        `json:"rhythmReading"`
+	WordingReading *int                       `json:"wordingReading,omitempty"`
+	Wording        []unswell.WordingHighlight `json:"wordingHighlights,omitempty"`
+	Words          int                        `json:"words"`
 	// Summary is the count of each kind of mark, cut from the CLI's index line:
 	// "7 stock words." or "none of its marks."
 	Summary string        `json:"summary,omitempty"`
@@ -91,7 +92,7 @@ type indexFix struct {
 // empty, and test/ai-sounding.mjs fails the build on that.
 const (
 	indexLinePrefix  = "AI-sounding index: "
-	indexClosePrefix = "The index is the higher"
+	indexClosePrefix = "The index is the highest"
 )
 
 // projectIndex turns the engine's index into the page's shape. It returns nil
@@ -113,6 +114,10 @@ func projectIndex(result unswell.Result, cliText string) *indexStamp {
 		Signals:       make([]indexSignal, 0, len(index.Signals)),
 		Marks:         make([]indexMark, 0, len(listed)),
 		Counted:       counted,
+	}
+	if index.Readings != nil {
+		stamp.WordingReading = index.Readings.Wording
+		stamp.Wording = index.WordingHighlights
 	}
 	for _, signal := range index.Signals {
 		stamp.Signals = append(stamp.Signals, indexSignal{Name: signal.Name, Reading: signal.Reading, Count: signal.Count,

@@ -160,7 +160,7 @@ async function main() {
   const until = Date.now() + 180_000;
   let state = "";
   for (;;) {
-    state = await evaluate('document.getElementById("engine").dataset.state');
+    state = await evaluate('document.getElementById("engine")?.dataset.state');
     if (state === "ready" || state === "failed" || Date.now() > until) break;
     await sleep(400);
   }
@@ -327,7 +327,7 @@ async function main() {
   // and whether the button puts the CLI's fixed text into the box.
   const sampleText = await (await fetch(new URL("samples/ai-flavored.md", base))).text();
   const cliFixed = readFileSync(
-    new URL("../../test/fixtures/cli-v0.1.0-alpha.25/ai-flavored.fixed.md", import.meta.url), "utf8");
+    new URL("../../test/fixtures/cli-pin/ai-flavored.fixed.md", import.meta.url), "utf8");
   const indexState = `JSON.stringify({
     level: document.querySelector(".index-card")?.dataset.level ?? "",
     value: document.querySelector(".index-value")?.textContent ?? "",
@@ -345,14 +345,14 @@ async function main() {
     }, {})).map(pieces => pieces.join("")),
     notes: [...document.querySelectorAll(".note-ai .note-ai-text")].map(e => e.textContent),
     places: [...document.querySelectorAll(".note-ai .note-rule")].map(e => e.textContent),
-    section: document.querySelector(".rail-section")?.textContent ?? "",
+    section: [...document.querySelectorAll(".rail-section")].find(el => el.textContent.startsWith("Marks of the index"))?.textContent ?? "",
     numbered: document.querySelectorAll("#report .mark-ai > .mark-index").length,
     text: document.getElementById("input").value,
   })`;
   const marked = JSON.parse(await evaluate(indexState));
   check(marked.level === "high", "the AI-flavored sample has a high AI-sounding index", marked.level);
   check(/^\d+ \/ 100$/.test(marked.value), "the index card shows a number out of 100", marked.value);
-  check(/^marks \d+ · rhythm \d+$/.test(marked.readings), "the index card shows its two readings", marked.readings);
+  check(/^marks \d+ · rhythm \d+ · wording \d+$/.test(marked.readings), "the index card shows its three readings", marked.readings);
   check(/^\d+ prose words: .*em dashes.*stock words/.test(marked.details[0] ?? ""),
     "the index card counts the marks in the CLI's words", marked.details[0]);
   check(marked.about.includes("not a probability"),
@@ -376,6 +376,14 @@ async function main() {
     "each line names the line and column of its mark");
   check(marked.section === `Marks of the index · ${marked.marks.length}`,
     "the rail counts the marks of the index", marked.section);
+
+  const wordingLinked = await evaluate(`(() => {
+    const prompt = document.querySelector('.note-prompt[data-finding="wording-0"]');
+    if (!prompt) return false;
+    prompt.click();
+    return !!document.querySelector('#report .mark-prompt.is-active[data-finding="wording-0"]');
+  })()`);
+  check(wordingLinked, "a wording prompt selects the associated phrase in the text");
 
   const aiLink = JSON.parse(await evaluate(`(() => {
     const note = document.querySelector(".note-ai");
@@ -426,7 +434,7 @@ async function main() {
     document.getElementById("analyze").click();
   })()`);
   const even = JSON.parse(await evaluate(indexState));
-  const evenReadings = /^marks (\d+) · rhythm (\d+)$/.exec(even.readings);
+  const evenReadings = /^marks (\d+) · rhythm (\d+) · wording (\d+)$/.exec(even.readings);
   check(even.level === "high" && evenReadings !== null && Number(evenReadings[1]) < 40 && Number(evenReadings[2]) >= 70,
     "a page of even sentences is high by its rhythm and low by its marks", even.readings);
   check(even.stretches > 0 && even.notes.some((n) => /^16 plain sentences in a row; /.test(n)),
@@ -480,14 +488,15 @@ async function main() {
     clean: document.querySelector(".note-clean") !== null,
     count: document.getElementById("rail-count").textContent,
     indexLevel: document.querySelector(".index-card")?.dataset.level ?? "",
+    wordingMarks: document.querySelectorAll('#report .mark-prompt[data-finding^="wording-"]').length,
     indexMarks: document.querySelectorAll("#report .mark-ai, .note-ai").length,
     fix: document.querySelector('[data-action="fix"], [data-action="fix-low"]') !== null,
   })`);
   const c = JSON.parse(clean);
-  check(c.indexLevel === "low" && c.indexMarks === 0 && c.fix === false,
-    "the revision has a low index, no marks of it, and nothing to fix",
+  check(c.indexLevel === "high" && c.wordingMarks > 0 && c.indexMarks === 0 && c.fix === false,
+    "the revision has high wording, no counted marks and nothing to fix",
     `level=${c.indexLevel} marks=${c.indexMarks} fix=${c.fix}`);
-  check(c.marks === 0, "the revision produces no marks", `${c.marks}`);
+  check(c.marks === c.wordingMarks, "only advisory wording highlights remain", `${c.marks}`);
   check(c.gate === "PASS", "the revision passes the gate", c.gate);
   check(c.clean === true, "the rail says so in words rather than showing an empty list");
   check(c.count.startsWith("0 · "), "the rail header counts zero", c.count);
@@ -701,7 +710,7 @@ async function main() {
       await send("Page.navigate", { url: `${base}index.html` });
       const deadline = Date.now() + 180_000;
       for (;;) {
-        const s = await evaluate('document.getElementById("engine").dataset.state');
+        const s = await evaluate('document.getElementById("engine")?.dataset.state');
         if (s === "ready" || s === "failed" || Date.now() > deadline) break;
         await sleep(400);
       }

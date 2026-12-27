@@ -217,7 +217,7 @@ function showReport(report: Report): void {
   const fixNote = lastFix === null
     ? null
     : { fix: lastFix.fix, undoable: lastFix.fix.changed && lastFix.original !== input.value };
-  notes = renderRail(railBody, report, fixNote, profileDifference(policies, report.profile)).notes;
+  notes = renderRail(railBody, report, fixNote, profileDifference(policies, report.profile), source).notes;
   railCount.textContent = `${report.findings.length} · ${report.profile}`;
   strip.analyzed(report.durationMs);
   document.body.classList.remove("is-analyzing");

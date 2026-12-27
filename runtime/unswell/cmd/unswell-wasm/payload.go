@@ -53,7 +53,9 @@ type payload struct {
 	// Index is the engine's AI-sounding index of a Markdown page, with the
 	// words of the CLI's report. It is absent for the other formats, where the
 	// engine measures none. See index.go.
-	Index *indexStamp `json:"aiSounding,omitempty"`
+	Index                 *indexStamp           `json:"aiSounding,omitempty"`
+	StyleMarkers          []unswell.StyleMarker `json:"styleMarkers,omitempty"`
+	StyleMarkersTruncated bool                  `json:"styleMarkersTruncated,omitempty"`
 	// Incomplete is the engine's own word for a run that did not cover
 	// everything it was asked to. The page says so rather than presenting a
 	// partial report as a whole one.
@@ -203,6 +205,8 @@ func buildPayload(
 			P90:        doc.P90,
 		}
 		out.MaxIndex = doc.Maximum
+		out.StyleMarkers = doc.StyleMarkers
+		out.StyleMarkersTruncated = doc.StyleMarkersTruncated
 	}
 	out.Index = projectIndex(result, cliReport(result))
 
