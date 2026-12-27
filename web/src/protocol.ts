@@ -52,6 +52,12 @@ export interface Span {
   end: number;
 }
 
+export interface ReviewLocation {
+  span: Span;
+  start: { line: number; column: number };
+  segments: Span[];
+}
+
 export interface Metric {
   name: string;
   value: number;
@@ -152,8 +158,7 @@ export interface IndexMark {
  * (`summary`, each mark's `note`, `unlisted`, `advice`, `about`) are lines of
  * the CLI's text report for the same result.
  *
- * The index is the higher of two readings: the marks that people remove from
- * a model's text, and the rhythm of the sentences. The engine lists the marks
+ * The index is the maximum of marks, rhythm and wording. The engine lists the marks
  * of a reading only when that reading is above the level low, and `marks`
  * holds the marks it lists.
  */
@@ -164,6 +169,8 @@ export interface AISounding {
   level?: "low" | "elevated" | "high";
   marksReading: number;
   rhythmReading: number;
+  wordingReading?: number;
+  wordingHighlights?: { phrase: ReviewLocation; sentence: Span; message: string }[];
   words: number;
   summary?: string;
   signals: IndexSignal[];
@@ -241,6 +248,8 @@ export interface Report {
   };
   /** Absent for every format but Markdown: the engine measures none there. */
   aiSounding?: AISounding;
+  styleMarkers?: { kind: string; message: string; location: ReviewLocation }[];
+  styleMarkersTruncated?: boolean;
   incomplete: boolean;
   notes?: string[];
 }

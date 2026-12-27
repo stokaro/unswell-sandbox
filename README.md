@@ -9,6 +9,12 @@ marks what it found inline and lists each finding as a note in the margin.
 A Markdown or MDX page of 150 prose words or more also gets its AI-sounding index,
 with every mark the index counts shown in the text, and one button makes the
 replacements of `unswell fix`.
+The index card shows marks, rhythm and wording. Select a wording prompt to
+see the phrase in its sentence. The network reads whole pages. Its local
+evidence can call attention to a phrase that should stay. The separate
+style markers also work on short messages and articles. Neither kind of
+prompt affects the gate or offers an automatic replacement.
+
 Choose MDX for a document with imports, JavaScript expressions or JSX components.
 The native extractor excludes that syntax and keeps the original prose locations;
 it does not evaluate the document's JavaScript or components.
@@ -90,12 +96,9 @@ From a clean build on darwin/arm64 with go1.27.1, at the pin
 | boot to `ready()`, headless Chrome, localhost | ~560 ms |
 | one analysis of the AI-flavored sample | 150–190 ms |
 
-The current build is `v0.1.0-alpha.25` with 62 rules. Its WASM is 59,438,597
-bytes raw and 24,221,238 bytes with `gzip -9`, built with go1.27.3 on
-darwin/arm64. About 7 MB of the raw size, 1.4 MB compressed, is the CLI's
-report package, which the page links to print the CLI's own words at each mark
-of the AI-sounding index. The timing figures above describe the earlier
-alpha.3 build.
+See [the manifest](web/vendor/unswell/manifest.json) for the current pin,
+compiler, rule count and measured WebAssembly size. The timings above refer
+to the earlier alpha.3 build.
 
 ## The pin
 
@@ -240,8 +243,7 @@ color of its own, and lists the marks under the findings.
 Three parts of this are the CLI's, by construction rather than by copy:
 
 - **The numbers and the marks** come from `Result.Documents[0].AISounding`.
-  Since `v0.1.0-alpha.13` the index is the higher of two readings, the marks
-  and the rhythm of the sentences, and the card shows both. The engine lists
+  The card shows marks, rhythm and wording. The highest reading sets the index. The engine lists
   the marks of a reading only when that reading is above the level low;
   `AISounding.Listed` is that rule, and the page draws and lists what it
   returns.
@@ -262,14 +264,14 @@ API. `fix.go`
 follows it step by step, together with the line `unswell fix` prints for a
 page.
 
-`test/ai-sounding.mjs` holds both to the published binary. The files in
-`test/fixtures/cli-v0.1.0-alpha.25` are what that binary printed and wrote for
+`test/ai-sounding.mjs` holds both to the pinned binary. The files in
+`test/fixtures/cli-pin` are what that binary printed and wrote for
 the Markdown sample, and the test requires the same index, the same line at
 every mark, the same fixed text byte for byte, and the same summary line. A
 pin that changes any of them fails the build until the fixtures are made
-again with the new release; the fixture directory says how.
+again. The fixture directory explains how.
 
-A page whose two readings are low shows its number and no marks, because the
+A page whose readings are low shows its number and no marks, because the
 CLI lists none there. The fix leaves a page as it is when the marks with a
 replacement are at the level low, also when the page is high by its rhythm.
 When such a page has marks with a replacement, the card offers them by the

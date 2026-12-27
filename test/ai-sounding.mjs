@@ -1,10 +1,10 @@
 /**
- * Checks the AI-sounding index and the fix against the published CLI.
+ * Checks the AI-sounding index and the fix against the pinned CLI.
  *
  * The page shows three things here that a visitor can compare with the tool
  * they install: the index of a Markdown page, what to do at each mark, and the
  * text after the replacements of `unswell fix`. The fixtures under
- * test/fixtures/cli-v0.1.0-alpha.25 are what the published binary wrote for the
+ * test/fixtures/cli-pin are what the pinned binary wrote for the
  * Markdown sample, and every one of the three is compared with them.
  *
  * The words beside a mark are lines of the CLI's own text report, cut out of
@@ -19,12 +19,12 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { boot, repoRoot } from "./harness.mjs";
 
-const fixtures = join(repoRoot, "test/fixtures/cli-v0.1.0-alpha.25");
+const fixtures = join(repoRoot, "test/fixtures/cli-pin");
 const read = (path) => readFile(path, "utf8");
 
 const runtime = await boot();
-assert.equal(runtime.info.version, "v0.1.0-alpha.25",
-  "the fixtures are the output of the alpha.25 binary; make them again for another pin");
+const pin = await read(join(repoRoot, "third_party/unswell.pin"));
+assert.equal(runtime.info.version, /^version (.+)$/m.exec(pin)[1]);
 
 const sample = await read(join(repoRoot, "web/samples/ai-flavored.md"));
 const bytes = Buffer.from(sample);
@@ -34,7 +34,7 @@ const cliFixed = await read(join(fixtures, "ai-flavored.fixed.md"));
 
 /* ---------- the index is the CLI's index ---------- */
 
-const header = /^AI-sounding index: (\d+) of 100 \((low|elevated|high); marks (\d+), rhythm (\d+)\) in playground\.md: (.*)$/
+const header = /^AI-sounding index: (\d+) of 100 \((low|elevated|high); marks (\d+), rhythm (\d+), wording (\d+)\) in playground\.md: (.*)$/
   .exec(cliIndex[0]);
 assert.ok(header, `the fixture starts with the index line: ${cliIndex[0]}`);
 const about = cliIndex[cliIndex.length - 1];
@@ -42,8 +42,8 @@ const about = cliIndex[cliIndex.length - 1];
 // can replace and what it cannot.
 const cliMarks = cliIndex.slice(1, -1).filter((line) => line.startsWith("  playground.md:"));
 const advice = cliIndex.slice(1, -1).filter((line) => !line.startsWith("  "));
-assert.deepEqual(advice.map((line) => line.split(" ")[0]), ["`unswell", "A", "Do"],
-  "one line about the command, one about runs, and one about em dashes");
+assert.deepEqual(advice.map((line) => line.split(" ")[0]), ["`unswell", "A", "Do", "Wording"],
+  "one line about the command, one about runs, and one about em dashes and one about wording");
 
 for (const profile of ["technical", "strict"]) {
   const report = await runtime.analyze(sample, profile);
@@ -55,8 +55,11 @@ for (const profile of ["technical", "strict"]) {
   assert.equal(index.level, header[2], `${profile}: the level is the CLI's`);
   assert.equal(index.marksReading, Number(header[3]), `${profile}: the first reading is the CLI's`);
   assert.equal(index.rhythmReading, Number(header[4]), `${profile}: the second reading is the CLI's`);
-  assert.equal(index.index, Math.max(index.marksReading, index.rhythmReading));
-  assert.equal(index.summary, header[5], `${profile}: the counts are the CLI's line`);
+  assert.equal(index.wordingReading, Number(header[5]));
+  assert.equal(index.index, Math.max(index.marksReading, index.rhythmReading, index.wordingReading));
+  assert.deepEqual(index.wordingHighlights, JSON.parse(await read(join(fixtures, "wording.json"))));
+  assert.ok(report.styleMarkers.some((m) => m.kind === "transition-pair"));
+  assert.equal(index.summary, header[6], `${profile}: the counts are the CLI's line`);
   assert.deepEqual(index.advice, advice);
   assert.equal(index.about, about);
   assert.equal(index.unlisted, undefined);
@@ -132,12 +135,16 @@ for (const profile of ["technical", "strict"]) {
 const revision = await read(join(repoRoot, "web/samples/revised.md"));
 const quiet = await runtime.analyze(revision);
 assert.equal(quiet.aiSounding.status, "available");
-assert.equal(quiet.aiSounding.level, "low");
+assert.equal(quiet.aiSounding.level, "high");
+assert.equal(quiet.aiSounding.wordingReading, 79);
+assert.ok(quiet.aiSounding.wordingHighlights.length > 0);
+assert.equal(quiet.aiSounding.fixable, 0);
 assert.equal(quiet.aiSounding.marks.length, 0, "the CLI lists no marks of a reading at the level low");
 
 // One em dash in about 900 prose words: the index counts it and stays low.
 const dash = "The client waits for the server — then it sends the request again.";
-const lowPage = `${Array.from({ length: 5 }, () => revision).join("\n")}\n${dash}\n`;
+const historical = await read(join(fixtures, "low.md"));
+const lowPage = `${Array.from({ length: 5 }, () => historical).join("\n")}\n${dash}\n`;
 const low = await runtime.analyze(lowPage);
 assert.equal(low.aiSounding.level, "low", `one dash in ${low.aiSounding.words} words stays at the level low`);
 assert.equal(low.aiSounding.marks.length, 0);
@@ -160,7 +167,7 @@ const even = `# Client\n\n${"The server reads the request and sends the response
 const rhythm = (await runtime.analyze(even)).aiSounding;
 assert.equal(rhythm.marksReading, 23);
 assert.ok(rhythm.rhythmReading >= 70, `rhythm ${rhythm.rhythmReading}`);
-assert.equal(rhythm.index, rhythm.rhythmReading);
+assert.equal(rhythm.index, Math.max(rhythm.rhythmReading, rhythm.wordingReading));
 assert.equal(rhythm.level, "high");
 assert.deepEqual(rhythm.marks.map((mark) => [mark.signal, mark.sentences, mark.line, mark.column]),
   [["plain-sentence-run", 16, 3, 1], ["subject-opener-run", 16, 3, 1]]);
@@ -169,7 +176,8 @@ assert.equal(rhythm.marks[0].note, "16 plain sentences in a row; say it as you w
 assert.equal(rhythm.marks[1].note, "16 sentences in a row open with their subject; open one of them with its condition, its time, or its reason");
 assert.equal(rhythm.fixable, 0);
 assert.equal(rhythm.fixableUnlisted, 0);
-assert.equal(rhythm.advice.length, 2);
+assert.equal(rhythm.advice.length, 3);
+assert.match(rhythm.advice[2], /^Wording describes the page/);
 assert.match(rhythm.advice[0], /^A run of sentences has no replacement that a command can make\./);
 assert.match(rhythm.advice[1], /^Do not add an em dash anywhere:/);
 assert.equal(rhythm.summary, "1 run of plain sentences, 1 run of sentences that open with their subject.");

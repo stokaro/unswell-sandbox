@@ -1,0 +1,30 @@
+[
+  {
+    "phrase": {
+      "path": "playground.md",
+      "span": {
+        "start": 311,
+        "end": 399
+      },
+      "start": {
+        "line": 7,
+        "column": 36
+      },
+      "end": {
+        "line": 8,
+        "column": 43
+      },
+      "segments": [
+        {
+          "start": 311,
+          "end": 399
+        }
+      ]
+    },
+    "sentence": {
+      "start": 311,
+      "end": 474
+    },
+    "message": "Is the reference clear? Try naming the subject or starting with the fact it introduces."
+  }
+]

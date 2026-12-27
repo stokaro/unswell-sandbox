@@ -108,7 +108,7 @@ test-discourse-stance:
 	node test/discourse-stance.mjs
 
 # The AI-sounding index, the words at each mark and the fixed text are what the
-# published CLI wrote for the Markdown sample; see test/fixtures/cli-v0.1.0-alpha.12.
+# pinned CLI wrote for the Markdown sample. See test/fixtures/cli-pin.
 test-ai-sounding:
 	node test/ai-sounding.mjs
 

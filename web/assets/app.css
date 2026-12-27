@@ -753,14 +753,21 @@ body[data-format="python"] .report {
    and underlined, because most of them are a single character and a tint alone
    would be lost in a line of text. It carries no number; the rail lists it by
    its line and column. */
-.mark-ai {
+.mark-prompt {
   background: var(--index-tint);
-  box-shadow: inset 0 -1.5px 0 var(--index);
+  text-decoration: underline dotted var(--index);
+  text-underline-offset: 3px;
 }
 
+.mark-prompt.is-active,
 .mark-ai.is-active {
   background: var(--index);
   box-shadow: 0 0 0 2px var(--index);
+}
+
+.mark-ai {
+  background: var(--index-tint);
+  box-shadow: inset 0 -1.5px 0 var(--index);
 }
 
 /* A run of sentences is a stretch: underlined, so that the marks and the
@@ -1057,18 +1064,35 @@ body[data-format="python"] .report {
 .note-forbid.is-active { color: var(--forbid); }
 .note-warning.is-active { color: var(--warning); }
 .note-info.is-active { color: var(--info); }
+.note-prompt.is-active,
 .note-ai.is-active { color: var(--index); }
 
 /* A mark of the index is one line: where it is, and what the CLI says to do. */
+.note-prompt,
 .note-ai {
   padding: 7px 11px;
   margin-bottom: 5px;
   align-items: baseline;
 }
 
+.note-prompt .prompt-place,
 .note-ai .note-rule {
   color: var(--index);
   font-variant-numeric: tabular-nums;
+}
+
+.prompt-excerpt {
+  display: block;
+  margin-bottom: 5px;
+  font-family: var(--text);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.prompt-excerpt mark {
+  color: var(--ink);
+  background: var(--index-tint);
+  border-bottom: 1px dotted var(--index);
 }
 
 .note-ai-text {
@@ -1094,6 +1118,7 @@ body[data-format="python"] .report {
 .note-warning .note-badge { background: var(--warning-tint); color: var(--warning); }
 .note-info .note-badge { background: var(--info-tint); color: var(--info); }
 
+.prompt-place,
 .note-rule {
   font-family: var(--mono);
   font-size: 10.5px;
@@ -1221,6 +1246,9 @@ body[data-format="python"] .report {
 .swatch-info::before { background: var(--info-tint); box-shadow: inset 0 0 0 1px var(--info); }
 .swatch-ai { color: var(--index); }
 .swatch-ai::before { background: var(--index-tint); box-shadow: inset 0 -2px 0 var(--index); }
+
+.swatch-prompt { color: var(--index); }
+.swatch-prompt::before { background: var(--index-tint); border-bottom: 2px dotted var(--index); }
 
 .legend-code {
   color: var(--dim);

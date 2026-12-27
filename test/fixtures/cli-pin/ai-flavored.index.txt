@@ -1,4 +1,4 @@
-AI-sounding index: 100 of 100 (high; marks 100, rhythm 54) in playground.md: 5 em dashes, 1 emoji in a heading, 1 list item that starts with an emoji, 2 arrows, 7 stock words, 2 list items that start with a bold label, 2 runs of plain sentences, 1 run of sentences that open with their subject.
+AI-sounding index: 100 of 100 (high; marks 100, rhythm 54, wording 75) in playground.md: 5 em dashes, 1 emoji in a heading, 1 list item that starts with an emoji, 2 arrows, 7 stock words, 2 list items that start with a bold label, 2 runs of plain sentences, 1 run of sentences that open with their subject.
   playground.md:3:12: 3 plain sentences in a row; say it as you would to a colleague: join two of them, use a contraction, put an aside in parentheses, or start one with And or But
   playground.md:4:34: stock word "landscape"; say what the thing does, or drop the word
   playground.md:4:67: stock word "game-changing"; say what the thing does, or drop the word
@@ -23,4 +23,5 @@ AI-sounding index: 100 of 100 (high; marks 100, rhythm 54) in playground.md: 5 e
 `unswell fix --write` makes the replacements named above. A stock word needs your own words.
 A run of sentences has no replacement that a command can make. Rewrite one or two of its sentences, and keep what they say.
 Do not add an em dash anywhere: an em dash is one of the marks that this report counts.
-The index is the higher of two readings: the marks that people remove when they clean AI-sounding wording out of documentation, and runs of sentences that look alike. It is not a probability and does not say who wrote a page.
+Wording describes the page. A highlighted phrase is a place to review, not an instruction to rewrite.
+The index is the highest of three readings: the marks that people remove when they clean AI-sounding wording out of documentation, runs of sentences that look alike, and the wording as a small built-in network reads it. It is not a probability and does not say who wrote a page.
